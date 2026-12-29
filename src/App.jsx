@@ -5,7 +5,7 @@ import { demoProducts, categories } from "./data/products";
 import { supabase } from "./lib/supabase";
 
 const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
-const isAdminPath = () => window.location.pathname.startsWith("/archive-control");
+const isAdminPath = () => /^\/(archive-control|admin)(\/|$)/.test(window.location.pathname);
 
 function Header({onSearch,cartCount,onCart,goHome}) {
   const [menu,setMenu]=useState(false);
@@ -23,7 +23,7 @@ function ProductCard({p,onAdd}) {
 function Admin({products,setProducts}) {
  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [session,setSession]=useState(null); const [notice,setNotice]=useState(""); const [form,setForm]=useState({name:"",category:"Clothing",price:"",image:"",affiliate_url:"",kind:"affiliate"});
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
- async function login(e){e.preventDefault();setNotice("");if(!supabase){setNotice("Connect Supabase first using the .env file.");return}const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)setNotice(error.message);else setSession(data.session)}
+ async function login(e){e.preventDefault();setNotice("");if(!supabase){setNotice("Admin login is unavailable: check the VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY settings.");return}const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)setNotice(error.message);else setSession(data.session)}
  async function logout(){await supabase?.auth.signOut();setSession(null)}
  async function add(e){e.preventDefault();if(!supabase){setNotice("Supabase is not configured.");return}const row={name:form.name,category:form.category,price:Number(form.price),image:form.image,affiliate_url:form.affiliate_url,kind:form.kind,tag:"New",brand:"ENZOS ARCHIVE"};const {error}=await supabase.from("archive_products").insert(row);if(error)setNotice(error.message);else{setNotice("Product saved.");setForm({name:"",category:"Clothing",price:"",image:"",affiliate_url:"",kind:"affiliate"})}}
  if(!session)return <main className="admin-shell"><div className="admin-login"><div className="admin-mark">EA<span>CONTROL ROOM</span></div><div className="eyebrow">PRIVATE ACCESS · ENZOS ARCHIVE</div><h1>Welcome<br/><em>back.</em></h1><p>Sign in with your authorised administrator account.</p><form onSubmit={login} className="admin-form"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label><button className="primary-btn full">Enter control room <ArrowUpRight size={17}/></button></form>{notice&&<p className="notice">{notice}</p>}<a className="back-link" href="/">← Return to marketplace</a></div><div className="admin-art"><div className="art-orb"></div><span>CURATE. CONNECT. CREATE.</span></div></main>;

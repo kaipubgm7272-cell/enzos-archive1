@@ -16,6 +16,10 @@ create table if not exists public.archive_products (
 
 alter table public.archive_products enable row level security;
 
+-- Table privileges. Row level security below still decides which rows are allowed.
+grant select on public.archive_products to anon, authenticated;
+grant insert, update, delete on public.archive_products to authenticated;
+
 -- Public visitors can only read active products.
 drop policy if exists "Public can read active products" on public.archive_products;
 create policy "Public can read active products"
